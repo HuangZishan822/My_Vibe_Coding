@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'diary-app/**'
 
 permissions:
   contents: read
@@ -40,8 +38,13 @@ jobs:
         working-directory: ./diary-app
         run: npm run build
 
+      - name: List dist folder
+        run: ls -la ./diary-app/dist
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          static_site_generator: none
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
