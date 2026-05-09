@@ -1,0 +1,140 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #FFFDF7;
+  --foreground: #5A4C3B;
+  --card: #FFFFFF;
+  --card-foreground: #5A4C3B;
+  --primary: #D4A85C;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F5F0E8;
+  --secondary-foreground: #5A4C3B;
+  --muted: #EBE1D1;
+  --muted-foreground: #8A7458;
+  --accent: #F4C7C7;
+  --accent-foreground: #5A4C3B;
+  --border: #EBE1D1;
+  --input: #EBE1D1;
+  --ring: #D4A85C;
+  
+  --font-serif: 'Noto Serif SC', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+.dark {
+  --background: #2A2520;
+  --foreground: #EBE1D1;
+  --card: #352F28;
+  --card-foreground: #EBE1D1;
+  --primary: #E8C576;
+  --primary-foreground: #2A2520;
+  --secondary: #3D362E;
+  --secondary-foreground: #EBE1D1;
+  --muted: #4A4238;
+  --muted-foreground: #CBB99A;
+  --accent: #D9C7F4;
+  --accent-foreground: #2A2520;
+  --border: #4A4238;
+  --input: #4A4238;
+  --ring: #E8C576;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  
+  p {
+    font-family: var(--font-serif);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200;
+    @apply hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0;
+  }
+  
+  .btn-primary {
+    @apply bg-warm-700 text-white hover:bg-warm-800;
+  }
+  
+  .btn-secondary {
+    @apply bg-cream-100 text-warm-800 hover:bg-cream-200;
+  }
+  
+  .card {
+    @apply bg-white dark:bg-warm-800 rounded-2xl shadow-sm border border-warm-200 dark:border-warm-700;
+    @apply transition-all duration-200 hover:shadow-md;
+  }
+  
+  .input {
+    @apply w-full rounded-xl border border-warm-200 dark:border-warm-700 bg-white dark:bg-warm-800;
+    @apply px-4 py-3 text-warm-900 dark:text-cream-100 placeholder:text-warm-400;
+    @apply focus:outline-none focus:ring-2 focus:ring-warm-600 focus:border-transparent;
+    @apply transition-all duration-200;
+  }
+  
+  .diary-content {
+    font-family: var(--font-serif);
+    line-height: 1.8;
+  }
+  
+  .diary-content p {
+    margin-bottom: 1rem;
+  }
+  
+  .diary-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    margin: 1rem 0;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) transparent;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--muted);
+    border-radius: 3px;
+  }
+}

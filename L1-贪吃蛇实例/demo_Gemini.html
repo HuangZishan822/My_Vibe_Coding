@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>诗意贪吃蛇 - Vibe Coding MVP</title>
+    <style>
+        :root { --primary: #6d5dfc; --bg: #e4ebf5; --text: #5e6473; }
+        body { background: var(--bg); font-family: 'PingFang SC', sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; color: var(--text); }
+        .game-wrapper { display: flex; gap: 20px; max-width: 900px; }
+        canvas { background: #fff; border-radius: 12px; box-shadow: 8px 8px 16px #c8d0e7, -8px -8px 16px #ffffff; }
+        
+        /* 诗歌展示区样式 */
+        #poem-box {
+            width: 300px; padding: 20px; background: #fff; border-radius: 12px;
+            box-shadow: inset 2px 2px 5px #c8d0e7, inset -5px -5px 10px #ffffff;
+            height: 400px; overflow-y: auto; display: flex; flex-direction: column;
+        }
+        .poem-line { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed #d1d9e6; animation: fadeIn 0.5s ease-out; }
+        .word-badge { color: var(--primary); font-weight: bold; margin-right: 5px; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .controls { margin-top: 20px; }
+        button { padding: 10px 25px; border: none; border-radius: 10px; background: var(--primary); color: white; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🌿 意象采撷：诗意贪吃蛇</h1>
+    
+    <div class="game-wrapper">
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        
+        <div id="poem-box">
+            <h3 style="text-align: center; color: var(--primary);">📜 实时诗集</h3>
+            <div id="poem-content">
+                <p style="color: #999; font-style: italic;">让蛇吃掉单词，开启诗意联想...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="start-btn" onclick="startGame()">开始采撷</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const poemContent = document.getElementById('poem-content');
+        
+        // 意象词库
+        const words = ["月亮", "流云", "蝉鸣", "深巷", "微雨", "灯火", "远山", "归舟", "晚风", "萤火"];
+        
+        let snake, food, dx, dy, nextDx, nextDy, gameLoop;
+        const gridSize = 20;
+
+        function startGame() {
+            snake = [{x: 10, y: 10}];
+            dx = 1; dy = 0; nextDx = 1; nextDy = 0;
+            spawnFood();
+            poemContent.innerHTML = "";
+            if(gameLoop) clearInterval(gameLoop);
+            gameLoop = setInterval(draw, 150);
+        }
+
+        function spawnFood() {
+            food = {
+                x: Math.floor(Math.random() * (canvas.width/gridSize)),
+                y: Math.floor(Math.random() * (canvas.height/gridSize)),
+                word: words[Math.floor(Math.random() * words.length)]
+            };
+        }
+
+        // 模拟 AI 联想逻辑 (Stage 1: 接入 AI 能力 )
+        async function getAIPoetry(word) {
+            // 在实际项目中，这里会调用 fetch('/api/llm')
+            const mockLibrary = {
+                "月亮": "是揉碎在水里的银辉，照亮了归人的路。",
+                "流云": "在山间剪裁，缝补那段被遗忘的晴空。",
+                "蝉鸣": "叫醒了昏睡的午后，却留不住夏天的尾巴。",
+                "灯火": "在尘世里眨眼，数着每一张疲惫又温暖的脸。"
+            };
+            return mockLibrary[word] || "在岁月的注脚里，留下了淡淡的痕迹。";
+        }
+
+        async function handleEat(word) {
+            const line = await getAIPoetry(word);
+            const div = document.createElement('div');
+            div.className = 'poem-line';
+            div.innerHTML = `<span class="word-badge">【${word}】</span>${line}`;
+            poemContent.prepend(div);
+        }
+
+        function draw() {
+            dx = nextDx; dy = nextDy;
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+            // 碰撞检测
+            if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20) return gameOver();
+            if (snake.some(p => p.x === head.x && p.y === head.y)) return gameOver();
+
+            snake.unshift(head);
+
+            if (head.x === food.x && head.y === food.y) {
+                handleEat(food.word);
+                spawnFood();
+            } else {
+                snake.pop();
+            }
+
+            // 绘制
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘食物（带文字）
+            ctx.fillStyle = "#6d5dfc";
+            ctx.font = "12px sans-serif";
+            ctx.fillText(food.word, food.x * gridSize, food.y * gridSize + 15);
+
+            // 绘蛇
+            snake.forEach((p, i) => {
+                ctx.fillStyle = i === 0 ? "#6d5dfc" : "#a399ff";
+                ctx.fillRect(p.x * gridSize + 1, p.y * gridSize + 1, gridSize - 2, gridSize - 2);
+            });
+        }
+
+        function gameOver() {
+            clearInterval(gameLoop);
+            alert("诗兴已尽，共创作了 " + snake.length + " 个意象。");
+        }
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'ArrowUp' && dy !== 1) { nextDx = 0; nextDy = -1; }
+            if (e.key === 'ArrowDown' && dy !== -1) { nextDx = 0; nextDy = 1; }
+            if (e.key === 'ArrowLeft' && dx !== 1) { nextDx = -1; nextDy = 0; }
+            if (e.key === 'ArrowRight' && dx !== -1) { nextDx = 1; nextDy = 0; }
+        });
+    </script>
+</body>
+</html>
