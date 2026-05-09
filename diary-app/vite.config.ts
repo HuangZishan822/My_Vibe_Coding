@@ -7,7 +7,7 @@ export default defineConfig({
   build: {
     sourcemap: 'hidden',
   },
-  base: '/diary-app/',
+  base: '/My_Vibe_Coding/diary-app/',
   plugins: [
     react({
       babel: {
